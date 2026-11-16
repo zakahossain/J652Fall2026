@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>102 Minutes: How the Sept. 11 Attacks Unfolded</title>
+<meta name="description" content="An interactive timeline of the Sept. 11, 2001, attacks on the World Trade Center, the Pentagon and United Flight 93.">
+<!-- D3 v7 and Scrollama: the open-source pairing used by many newsroom graphics desks -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+<style>
+  :root{
+    --bg:#f7f5f0; --ink:#121212; --ink-2:#4a4a4a; --ink-3:#8a8a8a; --rule:#d9d5cc;
+    --panel:#ffffff;
+    --impact:#b23a1e; --impact-soft:rgba(178,58,30,.18);
+    --f11:#b23a1e; --f175:#c98a1b; --f77:#2f6690; --f93:#4f7a4a; --gov:#6b6b6b;
+    --serif: "Georgia", "Times New Roman", "Source Serif Pro", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);}
+  a{color:inherit}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  .wide{max-width:1080px;margin:0 auto;padding:0 20px}
+  .kicker{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--impact);margin:56px 0 14px}
+  h1{font:700 clamp(34px,6vw,58px)/1.05 var(--serif);margin:0 0 18px;letter-spacing:-.01em}
+  .dek{font:400 clamp(18px,2.3vw,22px)/1.45 var(--serif);color:var(--ink-2);margin:0 0 22px}
+  .meta{font:13px/1.5 var(--sans);color:var(--ink-3);border-top:1px solid var(--rule);padding-top:12px;margin-bottom:40px}
+  p.body{font:19px/1.6 var(--serif);margin:0 0 1.1em}
+  h2{font:700 28px/1.2 var(--serif);margin:64px 0 10px}
+  .chart-hed{font:700 17px/1.3 var(--sans);margin:0 0 4px}
+  .chart-dek{font:14px/1.45 var(--sans);color:var(--ink-2);margin:0 0 14px}
+  .note{font:12px/1.5 var(--sans);color:var(--ink-3);margin-top:10px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Key figures */
+  .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 8px}
+  .fig{padding:14px 12px 16px;border-right:1px solid var(--rule)}
+  .fig:last-child{border-right:0}
+  .fig b{display:block;font:700 34px/1 var(--sans);letter-spacing:-.02em}
+  .fig span{display:block;font:13px/1.35 var(--sans);color:var(--ink-2);margin-top:6px}
+  @media (max-width:640px){.figs{grid-template-columns:repeat(2,1fr)}.fig:nth-child(2){border-right:0}.fig:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+
+  /* Map */
+  #map-wrap{background:var(--panel);border:1px solid var(--rule);padding:18px}
+  #map svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:13px/1.3 var(--sans);margin:4px 0 10px}
+  .legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:4px 2px;border-bottom:2px solid transparent}
+  .legend button[aria-pressed="false"]{opacity:.35}
+  .legend button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .sw{width:14px;height:3px;display:inline-block}
+  .btn{font:600 13px/1 var(--sans);background:var(--ink);color:#fff;border:0;padding:9px 14px;cursor:pointer;border-radius:2px}
+  .btn:focus-visible{outline:2px solid var(--impact);outline-offset:2px}
+
+  /* Scrolly */
+  #scrolly{position:relative;display:flex;gap:40px;max-width:1080px;margin:0 auto;padding:0 20px}
+  #scrolly .graphic{position:sticky;top:0;height:100vh;flex:1 1 56%;display:flex;flex-direction:column;justify-content:center}
+  #scrolly .steps{flex:1 1 44%;position:relative;z-index:2}
+  .step{min-height:85vh;display:flex;align-items:center}
+  .step .card{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--rule);padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .3s,opacity .3s;opacity:.45}
+  .step.is-active .card{opacity:1;border-left-color:var(--impact)}
+  .step:first-child{padding-top:10vh}
+  .step:last-child{min-height:100vh}
+  .card time{display:block;font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--impact);margin-bottom:8px}
+  .card h3{font:700 21px/1.25 var(--serif);margin:0 0 8px}
+  .card p{font:16.5px/1.55 var(--serif);margin:0;color:#222}
+  .clockbar{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px;font-family:var(--sans)}
+  .clock{font:700 40px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .clock small{font-size:15px;font-weight:600;margin-left:4px;color:var(--ink-2)}
+  .elapsed{text-align:right;font:12px/1.4 var(--sans);color:var(--ink-2)}
+  .elapsed b{display:block;font:700 20px/1.1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+  #towers svg{width:100%;height:auto;max-height:70vh;display:block}
+  .status{font:13px/1.4 var(--sans);color:var(--ink-2);min-height:2.8em;margin-top:6px}
+  @media (max-width:820px){
+    #scrolly{display:block;padding:0}
+    #scrolly .graphic{height:62vh;top:0;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--rule)}
+    #towers svg{max-height:42vh}
+    .clock{font-size:30px}
+    #scrolly .steps{padding:0 16px}
+    .step{min-height:70vh}
+    .step .card{opacity:.92}
+  }
+
+  /* Timeline */
+  #timeline-wrap{background:var(--panel);border:1px solid var(--rule);padding:18px}
+  #timeline svg{width:100%;height:auto;display:block;overflow:visible}
+  .ev{cursor:pointer}
+  .ev:focus{outline:none}
+  .ev:focus circle,.ev:hover circle{stroke:var(--ink);stroke-width:2}
+  #tl-detail{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px;min-height:76px;font-family:var(--sans)}
+  #tl-detail time{font:700 13px/1 var(--sans);color:var(--impact);letter-spacing:.05em}
+  #tl-detail h4{font:700 17px/1.3 var(--serif);margin:6px 0 4px}
+  #tl-detail p{font:14.5px/1.5 var(--sans);color:var(--ink-2);margin:0}
+
+  /* Toll */
+  #toll-wrap{background:var(--panel);border:1px solid var(--rule);padding:18px}
+  #toll svg{width:100%;height:auto;display:block}
+  .bars{margin-top:18px;font-family:var(--sans)}
+  .bar-row{display:grid;grid-template-columns:190px 1fr 46px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bar-row .track{background:#eee;height:14px}
+  .bar-row .fill{height:14px;background:var(--ink)}
+  .bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+  @media (max-width:560px){.bar-row{grid-template-columns:120px 1fr 40px;font-size:13px}}
+
+  details.textalt{margin-top:14px;font:14px/1.5 var(--sans)}
+  details.textalt summary{cursor:pointer;color:var(--ink-2)}
+  table{border-collapse:collapse;width:100%;margin-top:8px;font:13.5px/1.4 var(--sans)}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{font-weight:700;border-bottom:2px solid var(--ink)}
+  td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .tooltip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font:12.5px/1.4 var(--sans);padding:8px 10px;max-width:260px;opacity:0;transition:opacity .12s;z-index:20}
+  .tooltip b{display:block;font-size:12px;color:#f0c7b8;margin-bottom:2px}
+
+  footer{border-top:2px solid var(--ink);margin-top:72px;padding:18px 0 80px;font:13px/1.6 var(--sans);color:var(--ink-2)}
+  footer h5{font:700 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:18px 0 8px}
+  footer ul{margin:0;padding-left:18px}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+  #fallback{display:none;background:#fff3cd;border:1px solid #e0c46c;padding:12px;font:14px/1.5 var(--sans);margin:20px 0}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker">Sept. 11, 2001</div>
+  <h1>102 Minutes: How the Attack on the World Trade Center Unfolded</h1>
+  <p class="dek">Four hijacked planes. The first one hit the North Tower at 8:46 a.m. One hour and 42 minutes later, both towers had collapsed. Here is how that morning unfolded, minute by minute.</p>
+  <div class="meta">Times are Eastern Daylight Time. Figures come from the 9/11 Commission Report, the National Institute of Standards and Technology (NIST) investigation and the National September 11 Memorial &amp; Museum. Full sources are listed at the end.</div>
+</header>
+
+<div class="wrap" id="fallback" role="alert">The interactive charts on this page need JavaScript and an internet connection to load their charting libraries. A full text version of the timeline is still available below.</div>
+
+<section class="wrap" aria-labelledby="figs-h">
+  <h2 id="figs-h" class="sr-only">Key figures</h2>
+  <div class="figs">
+    <div class="fig"><b>2,977</b><span>people killed in the attacks, not counting the 19 hijackers</span></div>
+    <div class="fig"><b>2,753</b><span>killed at the World Trade Center, including the people aboard both planes</span></div>
+    <div class="fig"><b>412</b><span>first responders killed in New York, 343 of them firefighters</span></div>
+    <div class="fig"><b>102</b><span>minutes between the first impact and the North Tower's collapse</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="body">On a clear Tuesday morning, 19 al-Qaeda hijackers took over four commercial jets that had left airports in Boston, Newark and Washington. All four were bound for California, so each carried a full load of fuel.</p>
+  <p class="body">Two of the planes were flown into the Twin Towers in Lower Manhattan, and a third into the Pentagon. The fourth crashed in a field in Pennsylvania after passengers and crew fought back.</p>
+</section>
+
+<!-- MAP -->
+<section class="wide" aria-labelledby="map-h" style="margin-top:36px">
+  <div id="map-wrap">
+    <p class="chart-hed" id="map-h">The four flights</p>
+    <p class="chart-dek">Each plane flew away from its destination before it was turned toward a target. Click a flight in the legend to show or hide it.</p>
+    <div class="legend" id="map-legend"></div>
+    <div id="map" role="img" aria-label="Schematic map of the northeastern United States showing the four hijacked flights' departure airports and crash sites."></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <p class="note" style="margin:0">Schematic only, not to scale. Flight paths are simplified from radar reconstructions in the 9/11 Commission Report, and turn points are approximate.</p>
+      <button class="btn" id="replay">▶ Replay flights</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCROLLY -->
+<section aria-labelledby="scrolly-h">
+  <div class="wrap"><h2 id="scrolly-h">The morning, minute by minute</h2>
+  <p class="body">Scroll to step through the morning. The towers are drawn to scale, with all 110 floors. Shaded bands mark the floors each plane hit.</p></div>
+  <div id="scrolly">
+    <div class="graphic" aria-hidden="true">
+      <div class="clockbar">
+        <div class="clock" id="clock">7:59<small>a.m.</small></div>
+        <div class="elapsed">Since first impact<b id="elapsed">—</b></div>
+      </div>
+      <div id="towers"></div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="wide" aria-labelledby="tl-h" style="margin-top:40px">
+  <div id="timeline-wrap">
+    <p class="chart-hed" id="tl-h">Every key moment on one clock</p>
+    <p class="chart-dek">Each row follows one flight, plus the government response. Hover over or tap any point for details. You can also use the Tab key to move between points.</p>
+    <div id="timeline"></div>
+    <div id="tl-detail" aria-live="polite"><p>Select a point on the timeline.</p></div>
+    <details class="textalt">
+      <summary>Read the full timeline as a table</summary>
+      <table id="tl-table"><thead><tr><th>Time</th><th>Event</th></tr></thead><tbody></tbody></table>
+    </details>
+  </div>
+</section>
+
+<!-- TOLL -->
+<section class="wide" aria-labelledby="toll-h" style="margin-top:40px">
+  <div id="toll-wrap">
+    <p class="chart-hed" id="toll-h">2,977 lives</p>
+    <p class="chart-dek">Each square stands for one person killed, grouped by where they died. The 19 hijackers are not included.</p>
+    <div class="legend" id="toll-legend"></div>
+    <div id="toll" role="img" aria-label="Unit chart: 2,753 people killed at the World Trade Center, 184 at the Pentagon and 40 aboard Flight 93."></div>
+    <div class="bars" id="responders" aria-label="First responders killed in New York">
+      <p class="chart-hed" style="margin-top:8px">First responders killed in New York</p>
+    </div>
+    <p class="note">The totals for the World Trade Center and the Pentagon include the people aboard the planes that struck them. "Other" responders include emergency medical workers and a New York Fire Patrol member. Thousands more rescue and recovery workers and residents have since died of illnesses linked to the toxic dust at ground zero; they are not included here.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Who got out</h2>
+  <p class="body">According to NIST, about 17,400 people were in the towers when the first plane hit. About 87 percent of them got out, including 99 percent of the people below the floors where the planes struck.</p>
+  <p class="body">Above the impact zones, the outcomes were very different. In the North Tower, the crash cut off all three stairwells, and none of the people trapped above the 91st floor survived. In the South Tower, one stairwell stayed passable, and 18 people escaped from at or above the floors the plane hit.</p>
+  <p class="body">The 16 minutes between the two impacts mattered too. Many people in the South Tower had already started leaving by the time it was hit.</p>
+</section>
+
+<footer class="wrap">
+  <h5>Sources</h5>
+  <ul>
+    <li>National Commission on Terrorist Attacks Upon the United States, <em>The 9/11 Commission Report</em> (2004), chapters 1 and 9.</li>
+    <li>National Institute of Standards and Technology, <em>Final Report on the Collapse of the World Trade Center Towers</em> (NCSTAR 1, 2005) and <em>Final Report on the Collapse of World Trade Center Building 7</em> (NCSTAR 1A, 2008).</li>
+    <li>National September 11 Memorial &amp; Museum, "9/11 FAQs" and victim counts.</li>
+    <li>FDNY, NYPD and Port Authority of New York and New Jersey memorial rolls.</li>
+  </ul>
+  <h5>Editor's note</h5>
+  <p>This graphic deliberately uses no photographs or video of the attacks or of victims, and the hijackers are not named. Times are rounded to the minute except where the 9/11 Commission gives an exact second. Flight paths are schematic. Victim counts follow the 9/11 Memorial's total of 2,977. That total does not include the hijackers or people who later died of illnesses linked to the attacks.</p>
+</footer>
+
+<div class="tooltip" id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+if (typeof d3 === "undefined") {
+  document.getElementById("fallback").style.display = "block";
+}
+
+/* ---------------------------------------------------------------
+   DATA: all times EDT, Sept. 11, 2001
+---------------------------------------------------------------- */
+const C = {f11:"var(--f11)", f175:"var(--f175)", f77:"var(--f77)", f93:"var(--f93)", gov:"var(--gov)"};
+const HEX = {f11:"#b23a1e", f175:"#c98a1b", f77:"#2f6690", f93:"#4f7a4a", gov:"#6b6b6b"};
+
+const EVENTS = [
+  {t:"07:59", lane:"f11", label:"Flight 11 departs Boston",
+   text:"American Airlines Flight 11, a Boeing 767 bound for Los Angeles, takes off from Logan International Airport with 92 people aboard, including five hijackers."},
+  {t:"08:14", lane:"f175", label:"Flight 175 departs Boston",
+   text:"United Airlines Flight 175, also a 767 bound for Los Angeles, takes off from Logan with 65 people aboard, including five hijackers. Around the same time, Flight 11 is hijacked."},
+  {t:"08:19", lane:"f11", label:"Flight attendant reports hijacking",
+   text:"Flight attendant Betty Ong calls American Airlines from the plane and reports that the cockpit cannot be reached and that people have been stabbed."},
+  {t:"08:20", lane:"f77", label:"Flight 77 departs Dulles",
+   text:"American Airlines Flight 77, a Boeing 757 bound for Los Angeles, takes off from Washington Dulles International Airport with 64 people aboard, including five hijackers."},
+  {t:"08:38", lane:"gov", label:"Military first notified",
+   text:"Boston air traffic control alerts the North American Aerospace Defense Command's Northeast Air Defense Sector (NEADS) about Flight 11. Fighter jets are scrambled from Otis Air National Guard Base at 8:46."},
+  {t:"08:42", lane:"f93", label:"Flight 93 departs Newark",
+   text:"United Airlines Flight 93, a 757 bound for San Francisco, takes off from Newark after a delay of about 25 minutes. It has 44 people aboard, including four hijackers."},
+  {t:"08:46:40", lane:"f11", label:"Flight 11 hits the North Tower", key:true,
+   text:"Flight 11 crashes into the north face of 1 World Trade Center between floors 93 and 99. All three stairwells above the impact zone are cut off."},
+  {t:"08:55", lane:"f175", label:"South Tower occupants told to stay",
+   text:"A public-address announcement in the South Tower tells occupants that their building is secure and that they can stay or return to their offices. Many people have already started leaving."},
+  {t:"09:03:11", lane:"f175", label:"Flight 175 hits the South Tower", key:true,
+   text:"Flight 175 crashes into the south face of 2 World Trade Center between floors 77 and 85. Millions of people watching the North Tower fire on live television see it happen."},
+  {t:"09:28", lane:"f93", label:"Flight 93 is hijacked",
+   text:"Hijackers attack the cockpit of Flight 93 over Ohio. The plane turns back east. Passengers and crew begin calling family members and learn of the attacks in New York."},
+  {t:"09:37:46", lane:"f77", label:"Flight 77 hits the Pentagon", key:true,
+   text:"Flight 77 crashes into the west side of the Pentagon in Arlington, Va., killing all 59 passengers and crew, not counting the hijackers, and 125 people in the building."},
+  {t:"09:42", lane:"gov", label:"FAA orders every plane to land",
+   text:"For the first time in U.S. history, the Federal Aviation Administration orders all aircraft in U.S. airspace to land at the nearest airport. About 4,500 planes are in the air."},
+  {t:"09:57", lane:"f93", label:"Passengers fight back",
+   text:"Passengers and crew aboard Flight 93 start an assault on the cockpit to take back the plane."},
+  {t:"09:59", lane:"f175", label:"The South Tower collapses", key:true,
+   text:"The South Tower collapses in about 10 seconds, 56 minutes after it was hit. It was hit second but fell first, because the plane struck it lower down and off-center."},
+  {t:"10:03:11", lane:"f93", label:"Flight 93 crashes in Pennsylvania", key:true,
+   text:"Flight 93 crashes into an empty field near Shanksville, Pa., about 20 minutes' flying time from Washington. All 40 passengers and crew are killed. The hijackers' target is believed to have been the U.S. Capitol or the White House."},
+  {t:"10:28:22", lane:"f11", label:"The North Tower collapses", key:true,
+   text:"The North Tower collapses, 102 minutes after it was hit. All of the roughly 1,355 people trapped above the impact zone are killed."},
+  {t:"17:20:33", lane:"gov", label:"7 World Trade Center collapses",
+   text:"The 47-story 7 World Trade Center collapses after burning for about seven hours. Debris from the North Tower had set it on fire, and nobody was inside when it fell. NIST later found that fire alone caused the collapse."}
+];
+
+const parse = d3 ? d3.timeParse("%H:%M:%S") : null;
+const toDate = s => parse(s.length===5 ? s+":00" : s);
+const fmtClock = d => { let h=d.getHours(), m=d.getMinutes(); const ap = h>=12?"p.m.":"a.m."; h = h%12||12; return [h+":"+String(m).padStart(2,"0"), ap]; };
+const fmtTimeLabel = s => { const d=toDate(s); const [hm,ap]=fmtClock(d); const sec = s.length>5 && !s.endsWith(":00") ? ":"+s.slice(6) : ""; return hm+sec+" "+ap; };
+
+/* text table (always rendered, also works without D3) */
+const tbody = document.querySelector("#tl-table tbody");
+EVENTS.forEach(e=>{
+  const tr=document.createElement("tr");
+  const lbl = (()=>{ const [h,m]=e.t.split(":").map(Number); const ap=h>=12?"p.m.":"a.m."; return ((h%12)||12)+":"+String(m).padStart(2,"0")+(e.t.length>5&&!e.t.endsWith(":00")?":"+e.t.slice(6):"")+" "+ap;})();
+  tr.innerHTML = `<td>${lbl}</td><td><strong>${e.label}.</strong> ${e.text}</td>`;
+  tbody.appendChild(tr);
+});
+
+if (typeof d3 === "undefined") return;
+EVENTS.forEach(e=>{ e.date = toDate(e.t); e.tlabel = fmtTimeLabel(e.t); });
+
+const tip = d3.select("#tip");
+function showTip(evt, html){
+  tip.html(html).style("opacity",1);
+  const r = tip.node().getBoundingClientRect();
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - 14;
+  tip.style("left",x+"px").style("top",y+"px");
+}
+const hideTip = ()=>tip.style("opacity",0);
+
+/* ---------------------------------------------------------------
+   1. FLIGHT MAP (schematic)
+---------------------------------------------------------------- */
+const PLACES = {
+  BOS:{name:"Boston (Logan)", lon:-71.0096, lat:42.3656},
+  EWR:{name:"Newark", lon:-74.1745, lat:40.6895},
+  IAD:{name:"Dulles", lon:-77.4565, lat:38.9531},
+  WTC:{name:"World Trade Center", lon:-74.0134, lat:40.7115, site:true},
+  PEN:{name:"Pentagon", lon:-77.0563, lat:38.8719, site:true},
+  SHK:{name:"Shanksville, Pa.", lon:-78.9017, lat:40.0514, site:true}
+};
+const CITIES = [
+  {name:"New York", lon:-74.0, lat:40.71, hide:true},
+  {name:"Philadelphia", lon:-75.16, lat:39.95},
+  {name:"Pittsburgh", lon:-79.99, lat:40.44},
+  {name:"Cleveland", lon:-81.69, lat:41.50},
+  {name:"Albany", lon:-73.76, lat:42.65},
+  {name:"Washington", lon:-77.04, lat:38.91, hide:true}
+];
+// Approximate waypoints (simplified from 9/11 Commission radar reconstructions)
+const FLIGHTS = [
+  {id:"f11", name:"American 11", sub:"Boston → North Tower", pts:[[-71.0096,42.3656],[-72.4,42.55],[-73.6,42.62],[-73.85,41.9],[-74.0134,40.7115]], end:"WTC"},
+  {id:"f175", name:"United 175", sub:"Boston → South Tower", pts:[[-71.0096,42.3656],[-72.6,42.1],[-74.2,41.5],[-75.2,40.75],[-74.6,40.35],[-74.0134,40.7115]], end:"WTC"},
+  {id:"f77", name:"American 77", sub:"Dulles → Pentagon", pts:[[-77.4565,38.9531],[-79.5,38.9],[-81.8,38.75],[-82.6,38.55],[-80.6,38.75],[-78.2,38.88],[-77.0563,38.8719]], end:"PEN"},
+  {id:"f93", name:"United 93", sub:"Newark → Shanksville", pts:[[-74.1745,40.6895],[-76.4,41.0],[-79.2,41.3],[-81.4,41.35],[-81.0,40.85],[-79.9,40.35],[-78.9017,40.0514]], end:"SHK"}
+];
+const flightOn = {f11:true,f175:true,f77:true,f93:true};
+
+(function drawMap(){
+  const W=960,H=470;
+  const svg = d3.select("#map").append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const proj = d3.geoMercator().fitExtent([[30,30],[W-30,H-30]],
+     {type:"MultiPoint",coordinates:[[-83.2,37.9],[-70.4,43.0]]});
+  const grat = d3.geoGraticule().step([2,1]);
+  const gp = d3.geoPath(proj);
+  svg.append("path").datum(grat()).attr("d",gp).attr("fill","none").attr("stroke","#ece8df").attr("stroke-width",1);
+
+  // light city references
+  CITIES.filter(c=>!c.hide).forEach(c=>{
+    const [x,y]=proj([c.lon,c.lat]);
+    svg.append("circle").attr("cx",x).attr("cy",y).attr("r",2).attr("fill","#bbb");
+    svg.append("text").attr("x",x+5).attr("y",y-4).text(c.name)
+      .attr("font-family","var(--sans)").attr("font-size",11).attr("fill","#999");
+  });
+
+  const line = d3.line().curve(d3.curveCatmullRom.alpha(.6)).x(d=>proj(d)[0]).y(d=>proj(d)[1]);
+  const g = svg.append("g");
+  const paths = g.selectAll("path.route").data(FLIGHTS).join("path")
+    .attr("class","route").attr("d",d=>line(d.pts))
+    .attr("fill","none").attr("stroke",d=>HEX[d.id]).attr("stroke-width",3)
+    .attr("stroke-linecap","round")
+    .on("mousemove",(e,d)=>showTip(e,`<b>${d.name}</b>${d.sub}`)).on("mouseleave",hideTip);
+
+  // airports
+  ["BOS","EWR","IAD"].forEach(k=>{
+    const p=PLACES[k],[x,y]=proj([p.lon,p.lat]);
+    svg.append("rect").attr("x",x-4).attr("y",y-4).attr("width",8).attr("height",8).attr("fill","#fff").attr("stroke","#121212").attr("stroke-width",1.5);
+    const dx = k==="BOS"?10: k==="EWR"? -8 : -8, anchor = k==="BOS"?"start":"end";
+    svg.append("text").attr("x",x+dx).attr("y",k==="EWR"?y-8:y+16).attr("text-anchor",anchor)
+      .text(p.name+" (departure)").attr("font-family","var(--sans)").attr("font-size",12).attr("fill","#4a4a4a");
+  });
+  // crash sites
+  ["WTC","PEN","SHK"].forEach(k=>{
+    const p=PLACES[k],[x,y]=proj([p.lon,p.lat]);
+    svg.append("circle").attr("cx",x).attr("cy",y).attr("r",7).attr("fill","#121212").attr("class","site");
+    const pos = {WTC:[12,16,"start"],PEN:[12,4,"start"],SHK:[0,-14,"middle"]}[k];
+    svg.append("text").attr("x",x+pos[0]).attr("y",y+pos[1]).attr("text-anchor",pos[2])
+      .text(p.name).attr("font-family","var(--sans)").attr("font-weight",700).attr("font-size",13).attr("fill","#121212");
+  });
+
+  // legend
+  const leg = d3.select("#map-legend");
+  FLIGHTS.forEach(f=>{
+    leg.append("button").attr("type","button").attr("aria-pressed","true")
+      .html(`<span class="sw" style="background:${HEX[f.id]}"></span><strong>${f.name}</strong>&nbsp;<span style="color:#777">${f.sub}</span>`)
+      .on("click",function(){
+        flightOn[f.id]=!flightOn[f.id];
+        d3.select(this).attr("aria-pressed",flightOn[f.id]);
+        paths.filter(d=>d.id===f.id).transition().duration(250).attr("opacity",flightOn[f.id]?1:0.06);
+      });
+  });
+
+  function animate(){
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    paths.each(function(d,i){
+      const L=this.getTotalLength();
+      const s=d3.select(this).attr("stroke-dasharray",`${L} ${L}`).attr("stroke-dashoffset",L);
+      s.transition().delay(reduce?0:i*500).duration(reduce?0:2200).ease(d3.easeCubicInOut).attr("stroke-dashoffset",0)
+       .on("end",function(){d3.select(this).attr("stroke-dasharray",null);});
+    });
+  }
+  d3.select("#replay").on("click",animate);
+  const io = new IntersectionObserver(es=>{ if(es[0].isIntersecting){ animate(); io.disconnect(); } },{threshold:.4});
+  io.observe(document.getElementById("map"));
+})();
+
+/* ---------------------------------------------------------------
+   2. SCROLLY: towers drawn to scale (110 floors)
+---------------------------------------------------------------- */
+const STEPS = [
+  {t:"07:59", hed:"Flight 11 takes off from Boston",
+   p:"American Airlines Flight 11 leaves Logan International Airport for Los Angeles. Within an hour, three more transcontinental flights take off from Boston, Washington and Newark.",
+   state:{}},
+  {t:"08:46:40", hed:"Flight 11 hits the North Tower",
+   p:"The plane strikes floors 93 through 99 at about 440 mph. The crash destroys all three stairwells, trapping everyone above the 91st floor. Many people at first assume it is an accident.",
+   state:{n:"hit"}},
+  {t:"08:55", hed:"South Tower occupants are told to stay",
+   p:"An announcement in the South Tower says the building is secure and that people can return to their offices. Many have already left. Those who kept going down would be far more likely to survive.",
+   state:{n:"hit"}},
+  {t:"09:03:11", hed:"Flight 175 hits the South Tower",
+   p:"Seventeen minutes after the first crash, the second plane strikes floors 77 through 85, live on national television. It is now clear that the United States is under attack.",
+   state:{n:"hit", s:"hit"}},
+  {t:"09:37:46", hed:"Flight 77 hits the Pentagon",
+   p:"In Arlington, Va., the third plane crashes into the headquarters of the U.S. military. 184 people are killed, including everyone aboard the plane.",
+   state:{n:"hit", s:"hit"}, aside:"Pentagon struck · 184 killed"},
+  {t:"09:42", hed:"The FAA orders every plane to land",
+   p:"For the first time in U.S. history, every civilian plane in the country is ordered to land at the nearest airport. About 4,500 aircraft are still in the air.",
+   state:{n:"hit", s:"hit"}, aside:"U.S. airspace closed"},
+  {t:"09:59", hed:"The South Tower collapses",
+   p:"The second tower to be hit is the first to fall, 56 minutes after impact. The plane hit it lower and off-center, so more of the building was bearing down on the damaged floors.",
+   state:{n:"hit", s:"down"}},
+  {t:"10:03:11", hed:"Flight 93 crashes in Pennsylvania",
+   p:"After passengers and crew storm the cockpit, the fourth plane crashes into a field near Shanksville, Pa. It was about 20 minutes' flying time from Washington.",
+   state:{n:"hit", s:"down"}, aside:"Flight 93 down near Shanksville · 40 killed"},
+  {t:"10:28:22", hed:"The North Tower collapses",
+   p:"102 minutes after the first plane hit, the North Tower falls. About 1,355 people were trapped above the impact zone. None of them survived.",
+   state:{n:"down", s:"down"}},
+  {t:"17:20:33", hed:"7 World Trade Center collapses",
+   p:"The 47-story building had been evacuated, and nobody was killed when it fell. Debris from the North Tower had set it on fire. NIST later concluded that the fires alone caused the collapse.",
+   state:{n:"down", s:"down", w7:"down"}}
+];
+
+const stepsEl = d3.select("#steps");
+STEPS.forEach((s,i)=>{
+  s.date = toDate(s.t);
+  stepsEl.append("div").attr("class","step").attr("data-step",i)
+    .html(`<div class="card"><time>${fmtTimeLabel(s.t)}</time><h3>${s.hed}</h3><p>${s.p}</p></div>`);
+});
+
+const towers = (function(){
+  const W=520,H=560, base=500, floorH=4.1, TW=74;
+  const svg = d3.select("#towers").append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  // ground
+  svg.append("line").attr("x1",10).attr("x2",W-10).attr("y1",base).attr("y2",base).attr("stroke","#121212").attr("stroke-width",2);
+  const defs = svg.append("defs");
+  defs.append("pattern").attr("id","dust").attr("width",6).attr("height",6).attr("patternUnits","userSpaceOnUse")
+    .append("circle").attr("cx",3).attr("cy",3).attr("r",.9).attr("fill","#9a958a");
+
+  function tower(x, label, floors, impact, id){
+    const g = svg.append("g").attr("id",id);
+    const h = floors*floorH;
+    g.append("rect").attr("class","outline").attr("x",x).attr("y",base-h).attr("width",TW).attr("height",h)
+      .attr("fill","none").attr("stroke","#bdb8ad").attr("stroke-dasharray","3 3");
+    const body = g.append("g").attr("class","body");
+    body.append("rect").attr("x",x).attr("y",base-h).attr("width",TW).attr("height",h).attr("fill","#2a2a2a");
+    // floor lines every 10 floors for scale
+    for(let f=10; f<floors; f+=10){
+      body.append("line").attr("x1",x).attr("x2",x+TW).attr("y1",base-f*floorH).attr("y2",base-f*floorH)
+        .attr("stroke","#4a4a4a").attr("stroke-width",.7);
+    }
+    let band=null, above=null;
+    if(impact){
+      const [lo,hi]=impact;
+      above = body.append("rect").attr("class","above").attr("x",x).attr("y",base-floors*floorH).attr("width",TW)
+        .attr("height",(floors-hi)*floorH).attr("fill","#2a2a2a");
+      band = g.append("g").attr("class","band").attr("opacity",0);
+      band.append("rect").attr("x",x-6).attr("y",base-hi*floorH).attr("width",TW+12).attr("height",(hi-lo+1)*floorH)
+        .attr("fill","var(--impact)");
+      band.append("text").attr("x",x+TW+12).attr("y",base-hi*floorH+ (hi-lo+1)*floorH/2 +4)
+        .text(`Floors ${lo}–${hi}`).attr("font-family","var(--sans)").attr("font-size",13).attr("font-weight",700).attr("fill","var(--impact)");
+    }
+    const rubble = g.append("path").attr("class","rubble").attr("opacity",0)
+      .attr("d",`M${x-14},${base} Q${x+TW/2},${base-26} ${x+TW+14},${base} Z`).attr("fill","url(#dust)").attr("stroke","#9a958a");
+    const fell = g.append("text").attr("class","fell").attr("opacity",0).attr("x",x+TW/2).attr("y",base-h/2)
+      .attr("text-anchor","middle").attr("font-family","var(--sans)").attr("font-size",13).attr("fill","#6b6b6b").text("");
+    g.append("text").attr("x",x+TW/2).attr("y",base+20).attr("text-anchor","middle")
+      .attr("font-family","var(--sans)").attr("font-size",13).attr("font-weight",700).attr("fill","#121212").text(label);
+    g.append("text").attr("class","sub").attr("x",x+TW/2).attr("y",base+36).attr("text-anchor","middle")
+      .attr("font-family","var(--sans)").attr("font-size",11.5).attr("fill","#6b6b6b").text(floors+" stories");
+    return {g, body, band, rubble, fell, h, x};
+  }
+  // North tower (1 WTC) on left, South (2 WTC) center, 7 WTC right
+  const N = tower(70,"North Tower",110,[93,99],"tN");
+  const S = tower(225,"South Tower",110,[77,85],"tS");
+  const W7 = tower(400,"7 WTC",47,null,"t7");
+  // antenna on North Tower
+  N.body.append("line").attr("x1",70+TW/2).attr("x2",70+TW/2).attr("y1",base-N.h).attr("y2",base-N.h-46).attr("stroke","#2a2a2a").attr("stroke-width",3);
+
+  // scale note
+  svg.append("text").attr("x",14).attr("y",20).attr("font-family","var(--sans)").attr("font-size",11.5).attr("fill","#8a8a8a")
+    .text("Height drawn to scale · lines every 10 floors");
+  const aside = svg.append("text").attr("x",W-14).attr("y",20).attr("text-anchor","end")
+    .attr("font-family","var(--sans)").attr("font-size",12.5).attr("font-weight",700).attr("fill","var(--impact)");
+
+  function setTower(T, st, label){
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    if (T.band) T.band.transition().duration(dur).attr("opacity", st==="hit" ? 1 : 0);
+    T.body.transition().duration(dur).attr("opacity", st==="down" ? 0 : 1);
+    T.rubble.transition().duration(dur).attr("opacity", st==="down" ? 1 : 0);
+    T.fell.text(label||"").transition().duration(dur).attr("opacity", st==="down" ? 1 : 0);
+  }
+  function update(state, asideText){
+    setTower(N, state.n, "Collapsed 10:28 a.m.");
+    setTower(S, state.s, "Collapsed 9:59 a.m.");
+    setTower(W7, state.w7, "Collapsed 5:20 p.m.");
+    aside.text(asideText||"");
+  }
+  return {update};
+})();
+
+const firstImpact = toDate("08:46:40");
+function setClock(s){
+  const [hm,ap]=fmtClock(s.date);
+  d3.select("#clock").html(`${hm}<small>${ap}</small>`);
+  const diff = (s.date - firstImpact)/1000;
+  let el = "—";
+  if (diff >= 0){ const h=Math.floor(diff/3600), m=Math.floor((diff%3600)/60); el = h ? `${h} hr ${m} min` : `${m} min`; }
+  d3.select("#elapsed").text(el);
+  const st = s.state;
+  const status = [];
+  status.push("North Tower: " + (st.n==="down"?"collapsed":st.n==="hit"?"burning":"intact"));
+  status.push("South Tower: " + (st.s==="down"?"collapsed":st.s==="hit"?"burning":"intact"));
+  d3.select("#status").text(status.join(" · "));
+}
+
+function activate(i){
+  d3.selectAll(".step").classed("is-active",(d,j,n)=>+n[j].dataset.step===i);
+  const s=STEPS[i]; setClock(s); towers.update(s.state, s.aside);
+}
+activate(0);
+
+if (typeof scrollama !== "undefined"){
+  const sc = scrollama();
+  sc.setup({step:"#steps .step", offset:0.6}).onStepEnter(r=>activate(r.index));
+  addEventListener("resize", ()=>sc.resize());
+} else {
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) activate(+e.target.dataset.step); }),{rootMargin:"-40% 0px -50% 0px"});
+  document.querySelectorAll(".step").forEach(el=>io.observe(el));
+}
+
+/* ---------------------------------------------------------------
+   3. TIMELINE (swimlanes, morning + WTC 7 break)
+---------------------------------------------------------------- */
+(function drawTimeline(){
+  const LANES = [
+    {id:"f11", name:"Flight 11 · North Tower"},
+    {id:"f175",name:"Flight 175 · South Tower"},
+    {id:"f77", name:"Flight 77 · Pentagon"},
+    {id:"f93", name:"Flight 93 · Pennsylvania"},
+    {id:"gov", name:"Government response"}
+  ];
+  const W=1000, laneH=46, M={t:34,r:120,b:30,l:180}, H=M.t+LANES.length*laneH+M.b;
+  const svg = d3.select("#timeline").append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x = d3.scaleTime().domain([toDate("07:50"), toDate("10:40")]).range([M.l, W-M.r]);
+  const y = d3.scaleBand().domain(LANES.map(l=>l.id)).range([M.t, H-M.b]);
+
+  // shaded "102 minutes" window
+  svg.append("rect").attr("x",x(toDate("08:46:40"))).attr("width",x(toDate("10:28:22"))-x(toDate("08:46:40")))
+    .attr("y",M.t-6).attr("height",H-M.t-M.b+6).attr("fill","var(--impact-soft)").attr("opacity",.45);
+  svg.append("text").attr("x",x(toDate("08:46:40"))+6).attr("y",M.t-12).text("102 minutes: first impact to North Tower collapse")
+    .attr("font-family","var(--sans)").attr("font-size",11.5).attr("font-weight",700).attr("fill","var(--impact)");
+
+  const ax = d3.axisBottom(x).ticks(d3.timeMinute.every(30)).tickFormat(d=>{const [hm,ap]=fmtClock(d);return hm;});
+  svg.append("g").attr("transform",`translate(0,${H-M.b})`).call(ax)
+    .call(g=>g.selectAll("text").attr("font-family","var(--sans)").attr("font-size",12))
+    .call(g=>g.select(".domain").attr("stroke","#121212"));
+  // gridlines
+  svg.append("g").selectAll("line").data(x.ticks(d3.timeMinute.every(30))).join("line")
+    .attr("x1",d=>x(d)).attr("x2",d=>x(d)).attr("y1",M.t-4).attr("y2",H-M.b).attr("stroke","#eee");
+
+  // lanes
+  const lane = svg.append("g").selectAll("g").data(LANES).join("g");
+  lane.append("line").attr("x1",M.l).attr("x2",W-M.r+40).attr("y1",d=>y(d.id)+y.bandwidth()/2).attr("y2",d=>y(d.id)+y.bandwidth()/2)
+    .attr("stroke",d=>HEX[d.id]).attr("stroke-opacity",.35).attr("stroke-width",2);
+  lane.append("text").attr("x",M.l-12).attr("y",d=>y(d.id)+y.bandwidth()/2+4).attr("text-anchor","end").text(d=>d.name)
+    .attr("font-family","var(--sans)").attr("font-size",12.5).attr("font-weight",600).attr("fill","#121212");
+
+  // flight active spans: departure → crash
+  const spans = [["f11","07:59","08:46:40"],["f175","08:14","09:03:11"],["f77","08:20","09:37:46"],["f93","08:42","10:03:11"]];
+  svg.append("g").selectAll("line").data(spans).join("line")
+    .attr("x1",d=>x(toDate(d[1]))).attr("x2",d=>x(toDate(d[2])))
+    .attr("y1",d=>y(d[0])+y.bandwidth()/2).attr("y2",d=>y(d[0])+y.bandwidth()/2)
+    .attr("stroke",d=>HEX[d[0]]).attr("stroke-width",5).attr("stroke-linecap","round");
+  // burning spans for towers
+  [["f11","08:46:40","10:28:22"],["f175","09:03:11","09:59"]].forEach(d=>{
+    svg.append("line").attr("x1",x(toDate(d[1]))).attr("x2",x(toDate(d[2])))
+      .attr("y1",y(d[0])+y.bandwidth()/2).attr("y2",y(d[0])+y.bandwidth()/2)
+      .attr("stroke",HEX[d[0]]).attr("stroke-width",5).attr("stroke-dasharray","2 4").attr("stroke-linecap","round");
+  });
+
+  // axis break for WTC 7
+  const bx = W-M.r+60;
+  svg.append("text").attr("x",bx-28).attr("y",H-M.b+16).text("//").attr("font-family","var(--sans)").attr("font-size",13).attr("fill","#121212");
+  svg.append("text").attr("x",bx).attr("y",H-M.b+18).attr("text-anchor","middle").text("5:20 p.m.")
+    .attr("font-family","var(--sans)").attr("font-size",12);
+
+  const morning = EVENTS.filter(e=>e.t!=="17:20:33");
+  const evening = EVENTS.filter(e=>e.t==="17:20:33");
+  const pos = e => e.t==="17:20:33" ? bx : x(e.date);
+
+  const detail = d3.select("#tl-detail");
+  function select(e){
+    detail.html(`<time>${e.tlabel.toUpperCase()}</time><h4>${e.label}</h4><p>${e.text}</p>`);
+    svg.selectAll(".ev circle").attr("stroke-width",d=>d===e?3:1.5).attr("stroke",d=>d===e?"#121212":"#fff");
+  }
+  const evs = svg.append("g").selectAll("g").data(morning.concat(evening)).join("g")
+    .attr("class","ev").attr("tabindex",0).attr("role","button")
+    .attr("aria-label",d=>`${d.tlabel}: ${d.label}`)
+    .attr("transform",d=>`translate(${pos(d)},${y(d.lane)+y.bandwidth()/2})`)
+    .on("mousemove",(e,d)=>showTip(e,`<b>${d.tlabel}</b>${d.label}`))
+    .on("mouseleave",hideTip)
+    .on("click",(e,d)=>select(d))
+    .on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(d);} })
+    .on("focus",(e,d)=>select(d));
+  evs.append("circle").attr("r",d=>d.key?8:5.5).attr("fill",d=>d.key?HEX[d.lane]:"#fff")
+    .attr("stroke",d=>d.key?"#fff":HEX[d.lane]).attr("stroke-width",d=>d.key?1.5:2.5);
+  // labels for key events
+  evs.filter(d=>d.key).append("text").attr("y",-13).attr("text-anchor","middle")
+    .text(d=>fmtClock(d.date)[0]).attr("font-family","var(--sans)").attr("font-size",11.5).attr("font-weight",700).attr("fill","#121212");
+
+  select(EVENTS.find(e=>e.t==="08:46:40"));
+})();
+
+/* ---------------------------------------------------------------
+   4. TOLL: unit chart of 2,977 + responder bars
+---------------------------------------------------------------- */
+(function drawToll(){
+  const GROUPS = [
+    {name:"World Trade Center", n:2753, color:"#121212", note:"Includes 147 people aboard Flights 11 and 175"},
+    {name:"Pentagon", n:184, color:HEX.f77, note:"125 in the building, 59 aboard Flight 77"},
+    {name:"Flight 93", n:40, color:HEX.f93, note:"33 passengers and 7 crew members"}
+  ];
+  const cols = 100, sz=8.4, gap=1.6, W=cols*(sz+gap);
+  const units=[]; GROUPS.forEach(g=>{ for(let i=0;i<g.n;i++) units.push(g); });
+  const rows = Math.ceil(units.length/cols);
+  const H = rows*(sz+gap);
+  const svg = d3.select("#toll").append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const cells = svg.selectAll("rect").data(units).join("rect")
+    .attr("x",(d,i)=>(i%cols)*(sz+gap)).attr("y",(d,i)=>Math.floor(i/cols)*(sz+gap))
+    .attr("width",sz).attr("height",sz).attr("fill",d=>d.color)
+    .on("mousemove",(e,d)=>showTip(e,`<b>${d.name}</b>${d.n.toLocaleString()} killed · ${d.note}`)).on("mouseleave",hideTip);
+
+  const leg = d3.select("#toll-legend");
+  GROUPS.forEach(g=>{
+    leg.append("button").attr("type","button").attr("aria-pressed","true")
+      .html(`<span style="width:11px;height:11px;background:${g.color};display:inline-block"></span><strong>${g.n.toLocaleString()}</strong>&nbsp;${g.name}`)
+      .on("mouseenter focus",()=>cells.attr("opacity",d=>d===g?1:.12))
+      .on("mouseleave blur",()=>cells.attr("opacity",1));
+  });
+
+  const R = [
+    {name:"FDNY firefighters", n:343},
+    {name:"Port Authority police", n:37},
+    {name:"NYPD officers", n:23},
+    {name:"Other (EMS, Fire Patrol)", n:9}
+  ];
+  const max = 343;
+  const box = d3.select("#responders");
+  R.forEach(r=>{
+    const row = box.append("div").attr("class","bar-row");
+    row.append("span").text(r.name);
+    row.append("div").attr("class","track").append("div").attr("class","fill").style("width",(r.n/max*100)+"%");
+    row.append("b").text(r.n);
+  });
+})();
+
+})();
+</script>
+</body>
+</html>
