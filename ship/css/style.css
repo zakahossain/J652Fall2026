@@ -1,0 +1,1265 @@
+/* Student veterans feature
+   One color, the navy from the banner, plus tints of it. White behind the
+   story, a pale tint behind the banner and timeline, solid navy only for
+   what must be noticed.
+   Mobile first. Breakpoints: 700px (tablet) and 1060px (desktop). */
+
+:root {
+  --navy: #102489;
+  --tint: #e2e7f4;
+  --tint-mid: #b7c0dc;
+  --tint-deep: #8089a8;
+  --paper: #fdfdff;
+  --ink: #0e1226;
+  --gray: #4d5369;
+  --rule: #c9cfe0;
+
+  --tk: #fff0a8;
+
+  /* headline: headlines and quotes. story: anything read as the story.
+     label: captions, credits, keys, buttons and data. */
+  --headline: "Schibsted Grotesk", Arial, sans-serif;
+  --story: "Source Serif 4", Georgia, serif;
+  --label-face: "Schibsted Grotesk", Arial, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --small: 0.8125rem;
+  --label: 0.9375rem;
+  --gutter: 1.25rem;
+  --container: 68rem;
+  --edge: max(var(--gutter), calc((100% - var(--container)) / 2));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--story);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--navy);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+a:active {
+  color: var(--ink);
+}
+
+a:focus-visible,
+summary:focus-visible,
+.pin:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+/* Unfinished text. Search index.html for "tk" before turning in. */
+.tk {
+  background: var(--tk);
+  color: var(--ink);
+  font-family: var(--label-face);
+  font-size: 0.9em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+strong {
+  font-weight: 600;
+}
+
+h1,
+h2 {
+  font-family: var(--headline);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+figure {
+  margin: 0;
+}
+
+figure img {
+  width: 100%;
+}
+
+figcaption {
+  margin-top: var(--space-3);
+  font-family: var(--label-face);
+  font-size: var(--small);
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 5;
+  padding: var(--space-3) var(--space-4);
+  background: var(--navy);
+  color: var(--paper);
+  font-family: var(--label-face);
+  font-size: var(--label);
+  transform: translateY(-120%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.story:focus {
+  outline: none;
+}
+
+/* Menu bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--edge);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--label-face);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.topbar-name {
+  font-weight: 800;
+}
+
+.topbar ul {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topbar a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.topbar a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+
+/* Banner and headline */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) var(--edge) var(--space-6);
+  background: var(--tint);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3.25rem);
+  line-height: 1.02;
+}
+
+.byline,
+.dateline,
+.updated {
+  margin: 0;
+  font-family: var(--label-face);
+  font-size: var(--label);
+  line-height: 1.5;
+}
+
+.byline {
+  margin-top: var(--space-5);
+  font-weight: 600;
+}
+
+.dateline,
+.updated {
+  color: var(--gray);
+}
+
+.story > .lede {
+  margin-top: var(--space-6);
+}
+
+/* Story grid. Named columns:
+   text = reading column, centered, wide = graphics, full = edge to edge */
+.story {
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--gutter)
+    [wide-start text-start] minmax(0, 1fr)
+    [text-end wide-end] var(--gutter)
+    [full-end];
+}
+
+.story > * {
+  grid-column: text;
+}
+
+.story > .wide {
+  grid-column: wide;
+}
+
+.story > .full {
+  grid-column: full;
+}
+
+.story > p {
+  text-wrap: pretty;
+  margin: 0 0 1.15em;
+}
+
+.story > .lede {
+  font-size: 1.2em;
+  line-height: 1.5;
+}
+
+.lead-photo {
+  width: min(100%, 52rem);
+  margin: var(--space-4) auto var(--space-7);
+}
+
+.pull {
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+.pull p {
+  margin: 0;
+  font-family: var(--headline);
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--navy);
+}
+
+/* Oversized quotation marks, so it can't be mistaken for a heading */
+.mark {
+  font-size: 5.5rem;
+  font-weight: 900;
+  line-height: 0;
+}
+
+.mark:first-child {
+  display: block;
+  height: 3.1rem;
+  margin-left: -0.04em;
+  line-height: 0.95;
+}
+
+.mark:last-child {
+  margin-left: 0.04em;
+  vertical-align: -0.5em;
+}
+
+.pull cite {
+  display: block;
+  margin-top: var(--space-3);
+  font-family: var(--label-face);
+  font-size: var(--label);
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--gray);
+}
+
+/* Scroll graphic. The squares stay pinned while the text moves past:
+   above the text on phones and tablets, beside it on desktop.
+   scrolly.js adds show-all, show-vital, show-none and show-dc. */
+.scrolly {
+  position: relative;
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.scrolly-graphic {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--space-4) var(--gutter) var(--space-3);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.squares,
+.squares-key,
+.squares-source {
+  width: min(100%, 30rem);
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.sq {
+  aspect-ratio: 1;
+  background: var(--tint);
+  transition: background-color 350ms ease, opacity 350ms ease;
+  transition-delay: calc(var(--i) * 5ms);
+}
+
+.show-all .sq {
+  background: var(--tint-mid);
+}
+
+.show-vital .sq.is-vital {
+  background: var(--navy);
+}
+
+.show-none .sq.is-none {
+  background: var(--tint-deep);
+}
+
+.show-dc .sq {
+  opacity: 0.25;
+  transition-delay: 0ms;
+}
+
+.show-dc .sq.is-dc {
+  opacity: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hatched until VA confirms the Washington system's status */
+.show-dc .sq.is-dc.is-unknown {
+  background: repeating-linear-gradient(45deg, var(--ink) 0 2px, var(--paper) 2px 5px);
+}
+
+.squares-key,
+.map-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  font-family: var(--label-face);
+  font-size: var(--label);
+  line-height: 1.5;
+}
+
+.squares-key {
+  margin-top: var(--space-4);
+}
+
+.squares-key .key {
+  visibility: hidden;
+}
+
+.show-vital .key-vital,
+.show-none .key-none,
+.show-dc .key-dc {
+  visibility: visible;
+}
+
+.squares-key i {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: var(--space-2);
+  vertical-align: -1px;
+}
+
+.squares-key .key-vital i {
+  background: var(--navy);
+}
+
+.squares-key .key-none i {
+  background: var(--tint-deep);
+}
+
+.squares-key .key-dc i {
+  border: 2px solid var(--ink);
+  background: repeating-linear-gradient(45deg, var(--ink) 0 1px, var(--paper) 1px 3px);
+}
+
+.scrolly-steps {
+  padding: 20vh var(--gutter) 0;
+}
+
+.step {
+  min-height: 80vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.step:last-child {
+  min-height: 60vh;
+}
+
+.step p {
+  margin: 0;
+  max-width: 28rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.mark-vital {
+  color: var(--navy);
+}
+
+/* Map */
+.locator {
+  margin: var(--space-5) 0 var(--space-7);
+}
+
+.graphic-title,
+.related h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+.graphic-dek {
+  margin: 0 0 var(--space-4);
+  max-width: 40rem;
+  font-family: var(--label-face);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.map-keys {
+  margin-bottom: var(--space-3);
+}
+
+.map-keys i,
+.pin i {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: var(--space-2);
+  vertical-align: -2px;
+  border-radius: 50%;
+}
+
+.key-campus i,
+.pin-campus i {
+  border-radius: 0;
+  background: var(--ink);
+  transform: rotate(45deg) scale(0.9);
+}
+
+.key-va i,
+.pin-va i {
+  background: var(--ink);
+}
+
+.key-vetcenter i,
+.pin-vetcenter i {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+
+.map-keys .key-vital i,
+.pin-vital i {
+  background: var(--navy);
+}
+
+/* The map runs edge to edge; everything else keeps the page margins */
+.locator > :not(.map-stage) {
+  margin-left: var(--edge);
+  margin-right: var(--edge);
+}
+
+/* Title, summary and key stay at the top until the map has scrolled away */
+.map-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: var(--space-3) var(--edge);
+  background: var(--paper);
+}
+
+.map-head .graphic-title {
+  font-size: 1.5rem;
+}
+
+.map-head .graphic-dek {
+  margin-bottom: var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.map-head .map-keys {
+  margin: 0;
+  column-gap: var(--space-3);
+  font-size: var(--small);
+}
+
+/* map.js drifts the map inside this window as it scrolls in and out */
+.map-window {
+  isolation: isolate;   /* keeps the map's own layers under the sticky title */
+  overflow: hidden;
+  overflow: clip;
+  border: solid var(--rule);
+  border-width: 1px 0;
+}
+
+.map {
+  height: 58vh;
+  height: 58svh;
+  min-height: 360px;
+  background: var(--tint);
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--label-face);
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.pin i {
+  margin-right: var(--space-1);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.pin span {
+  padding: 0 var(--space-1);
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.pin-wrap span {
+  width: 12.5rem;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.pin:hover span {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pin-left {
+  flex-direction: row-reverse;
+}
+
+.pin-left i {
+  margin-right: 0;
+  margin-left: var(--space-1);
+}
+
+/* Phones: no room for every label */
+@media (max-width: 699px) {
+  .pin-minor span {
+    display: none;
+  }
+
+  .pin-minor {
+    min-width: 24px;
+  }
+}
+
+.map .maplibregl-popup {
+  z-index: 2;
+  animation: popup-in 200ms ease-out;
+}
+
+.map .maplibregl-popup.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-in;
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.map .maplibregl-popup-content {
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--label-face);
+  font-size: var(--label);
+  line-height: 1.45;
+}
+
+.map .maplibregl-popup-close-button {
+  width: 28px;
+  height: 28px;
+  font-size: 1.25rem;
+}
+
+.map .maplibregl-popup-content p,
+.map-list p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--label);
+  line-height: 1.45;
+}
+
+.map .maplibregl-popup-content strong,
+.map-list strong,
+.pop-address {
+  display: block;
+}
+
+.pop-address {
+  font-size: var(--small);
+  color: var(--gray);
+}
+
+.map .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: var(--ink);
+}
+
+.map .maplibregl-ctrl-group button:not(:disabled):hover .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+/* Scroll hint: a strip along the bottom, not a cover over the whole map */
+.map .maplibregl-cooperative-gesture-screen {
+  inset: auto 0 0;
+  height: auto;
+  padding: var(--space-2) var(--space-7);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--label-face);
+  font-size: var(--label);
+  line-height: 1.5;
+}
+
+.map-list {
+  margin-top: var(--space-3);
+  font-family: var(--label-face);
+  font-size: var(--label);
+}
+
+.map-list summary {
+  width: fit-content;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.map-list summary:hover {
+  text-decoration: underline;
+}
+
+.map-list ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-list li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* Timeline. VA and Ryan Bowie run side by side on desktop, in one column on
+   smaller screens. The collage stays pinned and timeline.js builds it up. */
+.timeline-section {
+  margin: var(--space-6) 0 var(--space-7);
+  padding: var(--space-7) var(--edge);
+  background: var(--tint);
+}
+
+/* Title stays at the top for the whole timeline. timeline.js measures it
+   and sets --head, so the collage can sit right below. */
+.timeline-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) var(--space-2);
+  background: var(--tint);
+}
+
+.timeline-head .graphic-title {
+  margin-bottom: var(--space-1);
+  font-size: 1.3rem;
+}
+
+.timeline-note,
+.timeline-credit {
+  max-width: 46rem;
+  margin: 0;
+  font-family: var(--label-face);
+  font-size: var(--label);
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+.timeline-credit {
+  margin-top: var(--space-2);
+  font-size: var(--small);
+}
+
+.sides {
+  display: none;
+}
+
+.scene {
+  position: sticky;
+  top: var(--head, 4.5rem);
+  z-index: 2;
+  margin: var(--space-4) calc(-1 * var(--gutter)) 0;
+  padding: var(--space-3) var(--gutter) var(--space-2);
+  background: var(--tint);
+  border-bottom: 1px solid var(--tint-mid);
+}
+
+.scene-frame {
+  position: relative;
+  width: min(100%, 40vh);
+  margin: 0 auto;
+  aspect-ratio: 1107 / 979;
+  container-type: inline-size;
+  /* The ground line hides pieces until they rise; the other sides stay open */
+  clip-path: inset(-40% -30% 0 -30%);
+}
+
+.scene-frame > * {
+  position: absolute;
+}
+
+.is-live .scene-frame > * {
+  will-change: transform;
+}
+
+.disc {
+  left: 15%;
+  top: 4%;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.year {
+  position: absolute;
+  left: 9%;
+  top: 17%;
+  width: 53%;
+  text-align: center;
+  font-family: var(--headline);
+  font-size: 13.4cqw;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.hospital {
+  left: -1%;
+  top: 37%;
+  width: 84%;
+}
+
+.postcard {
+  left: 18%;
+  top: 52%;
+  width: 70%;
+}
+
+.soldier {
+  left: 57%;
+  top: 0;
+  width: 43%;
+  transform-origin: 50% 100%;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 5px;
+}
+
+.timeline li {
+  --track: var(--navy);
+  position: relative;
+  min-height: 52vh;
+  padding: var(--space-5) 0 0 var(--space-5);
+  border-left: 6px solid var(--track);
+}
+
+.timeline li.ryan {
+  --track: var(--ink);
+}
+
+.timeline li:last-child {
+  min-height: 44vh;
+}
+
+/* Dot on the line, level with the date */
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 3.45rem;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--track);
+}
+
+.track {
+  margin: 0;
+  font-family: var(--label-face);
+  font-size: var(--label);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--track);
+}
+
+.timeline time {
+  display: block;
+  font-family: var(--headline);
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--track);
+}
+
+.timeline h3 {
+  margin: var(--space-2) 0 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.detail p {
+  text-wrap: pretty;
+  margin: var(--space-2) 0 0;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.detail .source {
+  font-family: var(--label-face);
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+/* Related links, crisis line, footer */
+.related {
+  margin: 0 0 var(--space-6);
+}
+
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related li {
+  margin-top: var(--space-5);
+}
+
+.related li a {
+  font-family: var(--headline);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.source a,
+.related li a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+}
+
+.related li span {
+  display: block;
+  font-family: var(--label-face);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+.crisis-line {
+  margin: var(--space-5) 0 var(--space-7);
+  padding: var(--space-5);
+  background: var(--navy);
+  color: var(--paper);
+}
+
+.crisis-line p {
+  margin: 0;
+  max-width: 46rem;
+  font-family: var(--headline);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.crisis-line a {
+  color: inherit;
+}
+
+.crisis-line a:focus-visible {
+  outline-color: var(--paper);
+}
+
+.site-footer {
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-6);
+  font-family: var(--label-face);
+  font-size: var(--small);
+  color: var(--gray);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--label);
+  font-weight: 600;
+}
+
+.social svg {
+  fill: currentColor;
+}
+
+.site-footer p {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+/* Tablet */
+@media (min-width: 700px) {
+  :root {
+    --gutter: 3rem;
+  }
+
+  body {
+    font-size: 1.125rem;
+  }
+
+  .topbar {
+    font-size: var(--label);
+  }
+
+  .topbar ul {
+    gap: var(--space-6);
+  }
+
+  .masthead {
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-7);
+  }
+
+  .collage {
+    width: 35rem;
+  }
+
+  h1 {
+    max-width: 11em;
+  }
+
+  .story {
+    grid-template-columns:
+      [full-start] var(--gutter)
+      [wide-start] minmax(0, 1fr)
+      [text-start] minmax(0, 40rem)
+      [text-end] minmax(0, 1fr)
+      [wide-end] var(--gutter)
+      [full-end];
+  }
+
+}
+
+/* Desktop */
+@media (min-width: 1060px) {
+  :root {
+    --gutter: 2rem;
+  }
+
+  /* Headline left, collage right */
+  .masthead {
+    grid-template-columns: minmax(0, 30fr) minmax(0, 36fr);
+    align-items: center;
+  }
+
+  .headline-block {
+    order: -1;
+  }
+
+  .collage {
+    width: auto;
+  }
+
+  h1 {
+    max-width: none;
+    font-size: 2.85rem;
+  }
+
+  .story {
+    margin-top: 0;
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [wide-start] minmax(0, 14rem)
+      [text-start] 40rem
+      [text-end] minmax(0, 14rem)
+      [wide-end] minmax(var(--gutter), 1fr)
+      [full-end];
+  }
+
+  .pull p {
+    font-size: 2.6rem;
+  }
+
+  .graphic-title,
+  .related h2 {
+    font-size: 2.4rem;
+  }
+
+  .map-head .graphic-title,
+  .timeline-head .graphic-title {
+    font-size: 2rem;
+  }
+
+  /* VA left, Ryan Bowie right, collage pinned between them */
+  .sides {
+    display: inline;
+  }
+
+  .timeline-run,
+  .timeline {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr) 15.5rem;
+    column-gap: 2.25rem;
+  }
+
+  .scene {
+    grid-area: 1 / 2;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    height: calc(100vh - var(--head, 6rem));
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .scene-frame {
+    width: 100%;
+  }
+
+  .timeline {
+    grid-area: 1 / 1 / 2 / 4;
+    padding: 26vh 0 30vh;
+    pointer-events: none;
+  }
+
+  .timeline li,
+  .timeline li:last-child {
+    grid-column: 1;
+    min-height: 0;
+    margin-bottom: 13vh;
+    padding: var(--space-4) 0 0;
+    border-left: 0;
+    border-top: 6px solid var(--track);
+    pointer-events: auto;
+  }
+
+  .timeline li.va {
+    text-align: right;
+  }
+
+  .timeline li.ryan {
+    grid-column: 3;
+    text-align: left;
+  }
+
+  /* Longer scroll where the calendar skips years */
+  .timeline li.gap {
+    margin-bottom: 44vh;
+  }
+
+  .timeline li:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline li::before {
+    display: none;
+  }
+
+  .related ul {
+    display: grid;
+    grid-template-columns: 5fr 4fr 3fr;
+    column-gap: var(--space-6);
+  }
+
+  .crisis-line {
+    padding: var(--space-6);
+  }
+
+  /* Text on the left, squares pinned on the right */
+  .scrolly {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr) minmax(0, 25rem) 5rem minmax(0, 38rem) minmax(var(--gutter), 1fr);
+  }
+
+  .scrolly-graphic {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+    justify-content: center;
+    height: 100vh;
+    height: 100svh;
+    padding: var(--space-5) 0;
+  }
+
+  .squares {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+  }
+
+  .squares,
+  .squares-key,
+  .squares-source {
+    width: min(100%, 78vh);
+  }
+
+  .scrolly-steps {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 20vh;
+  }
+
+  .step,
+  .step:last-child {
+    min-height: 95vh;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .step p {
+    font-size: 1.375rem;
+    line-height: 1.45;
+    color: var(--gray);
+  }
+
+  .step.is-active p {
+    color: var(--ink);
+  }
+
+  .map-head .graphic-dek {
+    max-width: none;
+    font-size: 1rem;
+  }
+
+  .map-head .map-keys {
+    font-size: var(--label);
+  }
+
+  .map {
+    height: 68vh;
+    height: 68svh;
+  }
+}
+
+/* Menu links scroll to their section */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map .maplibregl-popup,
+  .map .maplibregl-popup.is-leaving {
+    animation: none;
+    transition: none;
+  }
+
+  .sq {
+    transition: none;
+  }
+}
